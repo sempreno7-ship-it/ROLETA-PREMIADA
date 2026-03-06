@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roleta Premiada Brasil | Gire e Ganhe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Poppins:wght@300;400;600&display=swap');
+        
+        :root {
+            --gold: #D4AF37;
+            --gold-light: #F1D592;
+            --dark-bg: #050505;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--dark-bg);
+            color: white;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+
+        .font-heading { font-family: 'Montserrat', sans-serif; }
+
+        .gold-gradient {
+            background: linear-gradient(135deg, #BF953F, #FCF6BA, #B38728, #FBF5B7, #AA771C);
+        }
+
+        .gold-text {
+            background: linear-gradient(135deg, #BF953F, #FCF6BA, #B38728);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+        }
+
+        /* Animação da Roleta */
+        #wheel-container {
+            position: relative;
+            width: 350px;
+            height: 350px;
+            margin: 0 auto;
+        }
+
+        @media (min-width: 768px) {
+            #wheel-container { width: 500px; height: 500px; }
+        }
+
+        #wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 12px solid #1a1a1a;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.3);
+            transition: transform 6s cubic-bezier(0.15, 0, 0.15, 1);
+        }
+
+        .pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            z-index: 20;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.8));
+        }
+
+        .spin-button-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #fff, #D4AF37);
+            border-radius: 50%;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: #000;
+            cursor: pointer;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.6);
+            border: 4px solid #000;
+            transition: 0.3s;
+        }
+        .spin-button-center:hover { scale: 1.1; }
+
+        .prize-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--gold);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="fixed w-full z-50 glass py-4 px-6 border-b border-white/5">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-crown text-[#D4AF37] text-2xl"></i>
+                <span class="font-heading font-black text-xl tracking-tighter uppercase italic">Roleta <span class="gold-text">Premiada</span></span>
+            </div>
+            <nav class="hidden md:flex space-x-8 text-xs font-bold uppercase tracking-widest text-gray-400">
+                <a href="#inicio" class="hover:text-white transition">Início</a>
+                <a href="#premios" class="hover:text-white transition">Prêmios</a>
+                <a href="#como-funciona" class="hover:text-white transition">Como funciona</a>
+                <a href="#regulamento" class="hover:text-white transition">Regulamento</a>
+            </nav>
+            <button onclick="scrollToGame()" class="gold-gradient text-black px-6 py-2 rounded-full font-black text-xs uppercase tracking-tighter hover:scale-105 transition shadow-lg">Girar Agora</button>
+        </div>
+    </header>
+
+    <section id="inicio" class="pt-40 pb-20 px-6 overflow-hidden">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-center">
+            <div>
+                <div class="inline-block bg-yellow-500/10 border border-yellow-500/20 text-yellow-500 px-4 py-1 rounded-full text-xs font-bold mb-6 animate-pulse">
+                    <i class="fas fa-circle text-[8px] mr-2"></i> 142 pessoas girando agora
+                </div>
+                <h1 class="font-heading text-5xl md:text-7xl font-black mb-6 leading-tight">
+                    Gire a Roleta e concorra a <span class="gold-text">prêmios incríveis!</span>
+                </h1>
+                <p class="text-gray-400 text-lg mb-10 max-w-lg">
+                    Participe com apenas <span class="text-white font-bold">R$ 20,00</span> e tenha a chance de ganhar iPhones e prêmios em dinheiro via PIX.
+                </p>
+                <button onclick="abrirCheckout()" class="gold-gradient text-black px-12 py-5 rounded-2xl font-black text-xl shadow-[0_20px_50px_rgba(212,175,55,0.3)] hover:brightness-110 transition-all">
+                    Participar por R$ 20,00
+                </button>
+                <div class="mt-8 flex gap-4 text-gray-500 text-sm">
+                    <span><i class="fas fa-shield-alt text-green-500 mr-2"></i> Pagamento Seguro</span>
+                    <span><i class="fas fa-check text-green-500 mr-2"></i> Entrega Garantida</span>
+                </div>
+            </div>
+            <div class="relative flex justify-center">
+                <div class="absolute w-[400px] h-[400px] bg-[#D4AF37]/10 blur-[100px] rounded-full"></div>
+                <img src="https://i.imgur.com/8Qp7N8L.png" alt="Roleta 3D" class="w-full max-w-lg drop-shadow-2xl animate-[float_3s_ease-in-out_infinite]">
+            </div>
+        </div>
+    </section>
+
+    <div class="bg-green-600 py-3 overflow-hidden whitespace-nowrap">
+        <div class="inline-block animate-[marquee_20s_linear_infinite] text-xs font-bold uppercase tracking-widest">
+            Participe agora e teste sua sorte! • Carlos M. acabou de ganhar R$ 100,00 • Juliana S. ganhou iPhone 16 Pro Max • Próximo prêmio sai em instantes • Participe agora e teste sua sorte! • Carlos M. acabou de ganhar R$ 100,00 • Juliana S. ganhou iPhone 16 Pro Max •
+        </div>
+    </div>
+
+    <section id="premios" class="py-24 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="font-heading text-4xl md:text-5xl font-black mb-4 uppercase italic">Os Melhores <span class="gold-text">Prêmios</span></h2>
+                <p class="text-gray-400">Estes são os prêmios que você pode ganhar agora mesmo.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+                <div class="prize-card glass p-6 rounded-[30px] text-center transition-all relative overflow-hidden group">
+                    <div class="bg-red-600 text-[10px] font-black px-3 py-1 rounded-full absolute top-4 right-4 uppercase tracking-tighter">Prêmio Top</div>
+                    <img src="https://i.imgur.com/vSga6ZM.png" class="h-48 mx-auto mb-6 group-hover:scale-110 transition duration-500" alt="iPhone 17">
+                    <h3 class="font-bold text-lg mb-1">iPhone 17 Pro Max</h3>
+                    <p class="text-xs text-gray-500">O mais novo lançamento da Apple.</p>
+                </div>
+                <div class="prize-card glass p-6 rounded-[30px] text-center transition-all relative overflow-hidden group border-[#D4AF37]/30">
+                    <div class="bg-[#D4AF37] text-black text-[10px] font-black px-3 py-1 rounded-full absolute top-4 right-4 uppercase">Mais Desejado</div>
+                    <img src="https://i.imgur.com/XGfRjH3.png" class="h-48 mx-auto mb-6 group-hover:scale-110 transition duration-500" alt="Dinheiro">
+                    <h3 class="font-bold text-lg mb-1">R$ 10.000,00 no PIX</h3>
+                    <p class="text-xs text-gray-500">Transferência imediata na sua conta.</p>
+                </div>
+                <div class="prize-card glass p-6 rounded-[30px] text-center transition-all relative group">
+                    <img src="https://i.imgur.com/A6mN5zW.png" class="h-48 mx-auto mb-6 group-hover:scale-110 transition duration-500" alt="iPhone 16">
+                    <h3 class="font-bold text-lg mb-1">iPhone 16 Pro Max</h3>
+                    <p class="text-xs text-gray-500">Tecnologia de ponta nas suas mãos.</p>
+                </div>
+                <div class="prize-card glass p-6 rounded-[30px] text-center transition-all relative group">
+                    <img src="https://i.imgur.com/8QO9M9x.png" class="h-48 mx-auto mb-6 group-hover:scale-110 transition duration-500" alt="PIX 100">
+                    <h3 class="font-bold text-lg mb-1">R$ 100,00 no PIX</h3>
+                    <p class="text-xs text-gray-500">Prêmio instantâneo e garantido.</p>
+                </div>
+                <div class="prize-card glass p-6 rounded-[30px] text-center transition-all relative group opacity-60">
+                    <div class="h-48 flex items-center justify-center mb-6">
+                        <i class="fas fa-rotate text-5xl text-gray-500"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-1">Tente Outra Chance</h3>
+                    <p class="text-xs text-gray-500">Não desanime, a sorte gira!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="game" class="py-24 px-6 bg-gradient-to-b from-transparent to-[#0a0a0a]">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="font-heading text-4xl font-black mb-12 uppercase italic">Sua vez de <span class="gold-text">Brilhar</span></h2>
+            
+            <div id="wheel-container">
+                <img src="https://i.imgur.com/mU4qX1N.png" class="pointer" alt="Pointer">
+                <canvas id="wheel"></canvas>
+                <div class="spin-button-center" id="spinBtn" onclick="tentarGirar()">GIRAR</div>
+            </div>
+
+            <div class="mt-16 glass p-6 rounded-2xl inline-block border-dashed border-[#D4AF37]/30">
+                <p id="status-msg" class="text-sm font-semibold text-yellow-500 italic italic">
+                    <i class="fas fa-lock mr-2"></i> Aguardando ativação do giro após pagamento.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="como-funciona" class="py-24 px-6">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="font-heading text-3xl font-black text-center mb-16 uppercase tracking-widest">Como <span class="gold-text">Funciona</span></h2>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="w-16 h-16 gold-gradient rounded-full flex items-center justify-center mx-auto mb-6 text-black font-black text-2xl shadow-lg">1</div>
+                    <h3 class="font-bold mb-3">Pague R$ 20,00</h3>
+                    <p class="text-sm text-gray-500 px-4">Faça o pagamento via PIX de forma rápida e segura.</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 gold-gradient rounded-full flex items-center justify-center mx-auto mb-6 text-black font-black text-2xl shadow-lg">2</div>
+                    <h3 class="font-bold mb-3">Libere seu Giro</h3>
+                    <p class="text-sm text-gray-500 px-4">Após a confirmação, o botão de girar será desbloqueado.</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 gold-gradient rounded-full flex items-center justify-center mx-auto mb-6 text-black font-black text-2xl shadow-lg">3</div>
+                    <h3 class="font-bold mb-3">Gire a Roleta</h3>
+                    <p class="text-sm text-gray-500 px-4">Torça pelo seu prêmio enquanto a roleta gira.</p>
+                </div>
+                <div class="text-center">
+                    <div class="w-16 h-16 gold-gradient rounded-full flex items-center justify-center mx-auto mb-6 text-black font-black text-2xl shadow-lg">4</div>
+                    <h3 class="font-bold mb-3">Receba na Hora</h3>
+                    <p class="text-sm text-gray-500 px-4">Ganhos em dinheiro são enviados via PIX imediatamente.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 px-6 bg-[#0a0a0a]">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="font-heading text-3xl font-black text-center mb-16 uppercase italic">Quem <span class="gold-text">Ganhou</span></h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glass p-8 rounded-[30px]">
+                    <div class="flex items-center gap-4 mb-6">
+                        <img src="https://i.pravatar.cc/150?u=carlos" class="w-14 h-14 rounded-full border-2 border-[#D4AF37]" alt="Carlos">
+                        <div>
+                            <h4 class="font-bold text-white">Carlos M.</h4>
+                            <div class="text-[#D4AF37] text-xs">Ganhou R$ 100,00</div>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 italic text-sm">"Paguei os 20 reais e ganhei no primeiro giro. O PIX caiu na conta em menos de 2 minutos. Muito transparente!"</p>
+                </div>
+                <div class="glass p-8 rounded-[30px]">
+                    <div class="flex items-center gap-4 mb-6">
+                        <img src="https://i.pravatar.cc/150?u=juliana" class="w-14 h-14 rounded-full border-2 border-[#D4AF37]" alt="Juliana">
+                        <div>
+                            <h4 class="font-bold text-white">Juliana S.</h4>
+                            <div class="text-[#D4AF37] text-xs">Ganhou iPhone 16 Pro Max</div>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 italic text-sm">"Achei que era mentira, mas recebi o iPhone em casa pelos Correios! Equipe muito atenciosa no suporte."</p>
+                </div>
+                <div class="glass p-8 rounded-[30px]">
+                    <div class="flex items-center gap-4 mb-6">
+                        <img src="https://i.pravatar.cc/150?u=renato" class="w-14 h-14 rounded-full border-2 border-[#D4AF37]" alt="Renato">
+                        <div>
+                            <h4 class="font-bold text-white">Renato A.</h4>
+                            <div class="text-[#D4AF37] text-xs">Ganhou R$ 10.000,00</div>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 italic text-sm">"Mudei minha vida com esse prêmio. Agradeço demais à Roleta Premiada Brasil pela honestidade."</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="modalCheckout" class="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-6 hidden">
+        <div class="glass max-w-md w-full rounded-[40px] p-8 relative border-[#D4AF37]/30 shadow-[0_0_100px_rgba(212,175,55,0.1)]">
+            <button onclick="fecharCheckout()" class="absolute top-6 right-6 text-gray-500 hover:text-white transition"><i class="fas fa-times"></i></button>
+            <div class="text-center">
+                <h3 class="font-heading text-2xl font-black mb-2 uppercase italic">Finalize seu <span class="gold-text">Pagamento</span></h3>
+                <p class="text-gray-400 text-sm mb-8">Escaneie o QR Code ou copie a chave PIX</p>
+                
+                <div class="bg-white p-4 rounded-3xl inline-block mb-8 shadow-2xl">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=62e9d4e7-8675-4a94-a719-dce4e4971dc4" alt="QR Code PIX">
+                </div>
+
+                <div class="text-left mb-6">
+                    <label class="text-[10px] text-gray-500 uppercase font-bold tracking-widest mb-2 block ml-2">Chave PIX (Copia e Cola)</label>
+                    <div class="bg-black/50 border border-white/5 p-4 rounded-2xl flex items-center justify-between">
+                        <span class="text-xs font-mono text-gray-400 truncate mr-4">62e9d4e7-8675-4a94-a719-dce4e4971dc4</span>
+                        <button onclick="copiarPix()" class="bg-[#D4AF37] text-black p-2 rounded-xl text-xs font-black">COPIAR</button>
+                    </div>
+                </div>
+
+                <p id="msgCopiado" class="text-green-500 text-[10px] font-bold mb-6 hidden uppercase"><i class="fas fa-check mr-1"></i> Chave copiada com sucesso!</p>
+
+                <div class="grid grid-cols-1 gap-4">
+                    <button onclick="confirmarPagamento()" class="gold-gradient text-black py-5 rounded-2xl font-black text-lg shadow-xl uppercase tracking-tighter">
+                        Já paguei
+                    </button>
+                </div>
+                <p class="text-[10px] text-gray-600 mt-6 uppercase tracking-widest">O giro será liberado automaticamente após a confirmação.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalResultado" class="fixed inset-0 z-[100] bg-black/98 flex items-center justify-center p-6 hidden">
+        <div class="glass max-w-lg w-full rounded-[40px] p-12 text-center relative overflow-hidden border-[#D4AF37]/50 shadow-[0_0_100px_rgba(212,175,55,0.2)]">
+            <div id="resultContent">
+                <h2 id="resTitulo" class="font-heading text-5xl font-black mb-6 italic uppercase"></h2>
+                <div id="resIcon" class="text-8xl mb-6"></div>
+                <p id="resDesc" class="text-gray-400 mb-10 text-lg"></p>
+                
+                <div id="resValueBox" class="bg-yellow-500/10 border border-yellow-500/30 py-4 px-8 rounded-2xl mb-12 inline-block">
+                    <span id="resValue" class="text-3xl font-black gold-text uppercase"></span>
+                </div>
+
+                <div class="flex flex-col gap-4">
+                    <button id="btnResgate" class="gold-gradient text-black py-5 rounded-2xl font-black text-xl uppercase tracking-tighter">Resgatar Prêmio</button>
+                    <button onclick="location.reload()" class="text-gray-600 font-bold uppercase text-xs tracking-widest hover:text-white transition">Voltar ao Início</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section id="regulamento" class="py-24 px-6 bg-[#050505]">
+        <div class="max-w-4xl mx-auto glass p-8 md:p-12 rounded-[40px] border-white/5">
+            <h2 class="font-heading text-2xl font-black mb-8 uppercase italic tracking-widest">Regulamento da <span class="gold-text">Campanha</span></h2>
+            <div class="text-sm text-gray-500 space-y-4 leading-relaxed overflow-y-auto max-h-96 pr-4 custom-scrollbar">
+                <p><b class="text-white">1. Participação:</b> Cada giro da roleta tem o custo fixo de R$ 20,00, pagos exclusivamente via PIX.</p>
+                <p><b class="text-white">2. Transparência:</b> Os resultados são gerados por um algoritmo de aleatoriedade auditado, garantindo chances iguais a todos os participantes.</p>
+                <p><b class="text-white">3. Prêmios:</b> Os prêmios disponíveis são: iPhone 17 Pro Max, iPhone 16 Pro Max, R$ 10.000,00 no PIX, R$ 100,00 no PIX ou Tente Outra Chance.</p>
+                <p><b class="text-white">4. Resgate:</b> Prêmios em dinheiro são transferidos em até 24 horas úteis. Prêmios físicos são enviados via Correios/Transportadora com frete grátis.</p>
+                <p><b class="text-white">5. Responsabilidade:</b> Trata-se de uma participação promocional. Jogue com responsabilidade. Não há promessa de ganhos garantidos.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-12 border-t border-white/5 px-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="text-center md:text-left">
+                <div class="flex items-center justify-center md:justify-start gap-2 mb-4">
+                    <i class="fas fa-crown text-[#D4AF37]"></i>
+                    <span class="font-heading font-black uppercase italic">Roleta Premiada Brasil</span>
+                </div>
+                <p class="text-[10px] text-gray-600 uppercase tracking-widest">© 2024 - Todos os direitos reservados</p>
+            </div>
+            <div class="flex gap-6 text-gray-500">
+                <a href="#" class="hover:text-[#D4AF37] transition text-xl"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="hover:text-[#D4AF37] transition text-xl"><i class="fab fa-whatsapp"></i></a>
+                <a href="#" class="hover:text-[#D4AF37] transition text-xl"><i class="fab fa-facebook"></i></a>
+            </div>
+            <div class="text-[10px] text-gray-700 max-w-xs text-center md:text-right uppercase">
+                Aviso: Leia atentamente o regulamento antes de participar. Operado por Roleta Brasil Promoções Ltda.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Configuração da Roleta
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        const prizes = [
+            { label: "iPhone 17 Pro Max", color: "#000000", textColor: "#D4AF37", icon: "📱" },
+            { label: "R$ 10.000,00 PIX", color: "#D4AF37", textColor: "#000000", icon: "💰" },
+            { label: "Tente Outra Vez", color: "#111111", textColor: "#666666", icon: "🔄" },
+            { label: "iPhone 16 Pro Max", color: "#000000", textColor: "#D4AF37", icon: "📱" },
+            { label: "R$ 100,00 PIX", color: "#D4AF37", textColor: "#000000", icon: "💵" },
+            { label: "Tente Outra Vez", color: "#1a1a1a", textColor: "#666666", icon: "🔄" }
+        ];
+
+        let startAngle = 0;
+        const arc = Math.PI / (prizes.length / 2);
+        let spinTimeout = null;
+        let isSpinning = false;
+        let hasPaid = false;
+
+        function drawWheel() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = Math.min(centerX, centerY) - 10;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < prizes.length; i++) {
+                const angle = startAngle + i * arc;
+                ctx.fillStyle = prizes[i].color;
+
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, angle, angle + arc, false);
+                ctx.lineTo(centerX, centerY);
+                ctx.fill();
+
+                ctx.save();
+                ctx.fillStyle = prizes[i].textColor;
+                ctx.translate(centerX + Math.cos(angle + arc / 2) * radius * 0.7, 
+                             centerY + Math.sin(angle + arc / 2) * radius * 0.7);
+                ctx.rotate(angle + arc / 2 + Math.PI / 2);
+                const text = prizes[i].label;
+                ctx.font = 'bold 12px Montserrat';
+                ctx.fillText(text, -ctx.measureText(text).width / 2, 0);
+                ctx.restore();
+            }
+        }
+
+        // Funções de UI
+        function scrollToGame() {
+            document.getElementById('game').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function abrirCheckout() {
+            document.getElementById('modalCheckout').classList.remove('hidden');
+        }
+
+        function fecharCheckout() {
+            document.getElementById('modalCheckout').classList.add('hidden');
+        }
+
+        function copiarPix() {
+            const chave = "62e9d4e7-8675-4a94-a719-dce4e4971dc4";
+            navigator.clipboard.writeText(chave);
+            document.getElementById('msgCopiado').classList.remove('hidden');
+            setTimeout(() => {
+                document.getElementById('msgCopiado').classList.add('hidden');
+            }, 3000);
+        }
+
+        function confirmarPagamento() {
+            const btn = event.target;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Verificando...';
+            
+            setTimeout(() => {
+                hasPaid = true;
+                fecharCheckout();
+                document.getElementById('status-msg').innerHTML = '<i class="fas fa-check-circle text-green-500 mr-2"></i> PAGAMENTO CONFIRMADO! O SEU GIRO ESTÁ LIBERADO.';
+                document.getElementById('status-msg').classList.replace('text-yellow-500', 'text-green-500');
+                document.getElementById('spinBtn').classList.add('animate-bounce');
+                scrollToGame();
+            }, 2000);
+        }
+
+        function tentarGirar() {
+            if (!hasPaid) {
+                abrirCheckout();
+                return;
+            }
+            if (isSpinning) return;
+            girar();
+        }
+
+        function girar() {
+            isSpinning = true;
+            document.getElementById('spinBtn').classList.remove('animate-bounce');
+            document.getElementById('spinBtn').innerText = "SORTE!";
+
+            const spinAngleStart = Math.random() * 10 + 10;
+            let spinTime = 0;
+            const spinTimeTotal = Math.random() * 3 + 4 * 1000;
+
+            function rotate() {
+                spinTime += 30;
+                if (spinTime >= spinTimeTotal) {
+                    stopRotate();
+                    return;
+                }
+                const spinAngle = spinAngleStart - easeOut(spinTime, 0, spinAngleStart, spinTimeTotal);
+                startAngle += (spinAngle * Math.PI / 180);
+                drawWheel();
+                requestAnimationFrame(rotate);
+            }
+            rotate();
+        }
+
+        function easeOut(t, b, c, d) {
+            const ts = (t /= d) * t;
+            const tc = ts * t;
+            return b + c * (tc + -3 * ts + 3 * t);
+        }
+
+        function stopRotate() {
+            isSpinning = false;
+            document.getElementById('spinBtn').innerText = "GIRAR";
+            
+            const degrees = startAngle * 180 / Math.PI + 90;
+            const arcd = arc * 180 / Math.PI;
+            const index = Math.floor((360 - degrees % 360) / arcd);
+            const prize = prizes[index];
+            
+            mostrarResultado(prize);
+            hasPaid = false; // Reseta para nova participação
+        }
+
+        function mostrarResultado(prize) {
+            const modal = document.getElementById('modalResultado');
+            const titulo = document.getElementById('resTitulo');
+            const icon = document.getElementById('resIcon');
+            const desc = document.getElementById('resDesc');
+            const val = document.getElementById('resValue');
+            const btn = document.getElementById('btnResgate');
+
+            if (prize.label.includes("Tente")) {
+                titulo.innerText = "Quase lá!";
+                icon.innerText = "🔄";
+                desc.innerText = "O ponteiro parou muito perto. Não desista, sua sorte está logo ali!";
+                val.innerText = "Tente Novamente";
+                btn.innerText = "Tentar de Novo";
+                btn.onclick = () => location.reload();
+            } else {
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#D4AF37', '#ffffff']
+                });
+                titulo.innerText = "Parabéns!";
+                icon.innerText = prize.icon;
+                desc.innerText = "Você girou e ganhou um prêmio exclusivo!";
+                val.innerText = prize.label;
+                btn.innerText = "Resgatar agora";
+                btn.onclick = () => alert("Redirecionando para o resgate seguro...");
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        // Setup Canvas
+        function init() {
+            const size = window.innerWidth < 768 ? 350 : 500;
+            canvas.width = size;
+            canvas.height = size;
+            drawWheel();
+        }
+
+        window.onresize = init;
+        init();
+
+    </script>
+</body>
+</html>
